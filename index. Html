@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Video Generator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+        input[type="text"] {
+            width: 80%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        button {
+            padding: 12px 25px;
+            font-size: 16px;
+            color: white;
+            background-color: #007bff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #loader {
+            display: none;
+            margin-top: 20px;
+            font-weight: bold;
+            color: #d9534f;
+        }
+        #result {
+            margin-top: 30px;
+        }
+        video {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0px 4px 8px rgba(0,0,0,0.2);
+        }
+        .error {
+            color: red;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>🎥 AI Video Generator</h2>
+        <p>Apna prompt niche dalein aur video banayein</p>
+
+        <input type="text" id="promptInput" placeholder="Jaise: A dog playing in the snow...">
+        <br>
+        <button id="generateBtn" onclick="generateVideo()">Generate Video</button>
+
+        <div id="loader">⏳ Video generate ho raha hai, kripya pratiksha karein... Isme kuch minute lag sakte hain.</div>
+        
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function generateVideo() {
+            const prompt = document.getElementById('promptInput').value;
+            const loader = document.getElementById('loader');
+            const resultDiv = document.getElementById('result');
+            const generateBtn = document.getElementById('generateBtn');
+
+            // APNI API KEY YAHAN DALEIN
+            const API_KEY = "YOUR_API_KEY_HERE"; 
+            
+            // NOTE: Yeh example API URL hai. Aapko apne AI provider (jaise Runway, Replicate, Luma) ka URL dalna hoga.
+            const API_URL = "https://api.example-ai-provider.com/v1/generate/video"; 
+
+            if (!prompt) {
+                alert("Kripya ek prompt enter karein!");
+                return;
+            }
+
+            // UI ko loading state mein set karna
+            resultDiv.innerHTML = "";
+            loader.style.display = "block";
+            generateBtn.disabled = true;
+
+            try {
+                // Fetch API ka use karke async request bhejna (isse page hang nahi hota)
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({ 
+                        prompt: prompt,
+                        // provider ke hisaab se parameters change ho sakte hain
+                    })
+                });
+
+                // Agar API se error aata hai (jaise credit khatam, ya galat key)
+                if (!response.ok) {
+                    throw new Error(`API Error: ${response.status} - ${response.statusText}`);
+                }
+
+                const data = await response.json();
+
+                // Video URL milne par video player dikhana
+                // DHYAN DEIN: 'data.video_url' aapke AI provider ke response par depend karega
+                resultDiv.innerHTML = `
+                    <video controls autoplay>
+                        <source src="${data.video_url}" type="video/mp4">
+                        Aapka browser video support nahi karta.
+                    </video>
+                `;
+
+            } catch (error) {
+                // Crash se bachane ke liye Error Handling
+                console.error("Error generating video:", error);
+                resultDiv.innerHTML = `<p class="error">❌ Kuch galat ho gaya: ${error.message}</p>`;
+            } finally {
+                // Process hone ke baad (chahe success ho ya error), loader hatana aur button chalu karna
+                loader.style.display = "none";
+                generateBtn.disabled = false;
+            }
+        }
+    </script>
+
+</body>
+</html>
